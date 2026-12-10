@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影像回声 · 影视口碑</title>
+<link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+</head>
+<body>
+<header><a href="./index.html" class="brand">◈ <span>影像回声</span></a><a id="api-docs" href="/docs">API</a></header>
+<main>
+<section class="hero">
+<h1>电影和剧集的<span>观众口碑</span></h1>
+<form id="search">
+<label class="sr" for="query">影视片名或豆瓣链接</label>
+<input id="query" required maxlength="160" placeholder="输入中文名、英文名或豆瓣链接">
+<button type="submit">搜索 <span aria-hidden="true">↗</span></button>
+</form>
+</section>
+<p id="status" role="status"></p>
+<p id="local-help" hidden>分析需要本地服务。请保持 start.command 和 Chrome 扩展运行，或打开 <a href="http://127.0.0.1:8767/">本地网页</a>。</p>
+<section id="matches" aria-label="匹配结果" hidden></section>
+<section id="result" aria-label="口碑分析" hidden>
+<div class="result-head"><div><p id="meta"></p><h2 id="title"></h2></div><div class="score"><strong id="score"></strong><small id="source"></small></div></div>
+<p id="warning" class="warning"></p>
+<div class="grid" id="plots">
+<article><h3>短评词云</h3><div id="cloud" class="cloud"></div></article>
+<article><h3>情感分布</h3><p id="count"></p><div id="sentiment"></div><h3 class="sub">高频内容词</h3><div id="keywords"></div></article>
+</div>
+<article class="topics" id="topic-panel"><h3>评论主题</h3><div id="topics"></div></article>
+</section>
+</main>
+</body></html>

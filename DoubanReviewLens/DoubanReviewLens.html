@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影像回声 · 影视口碑</title>
+<style>:root{color-scheme:dark;--bg:#131317;--panel:#1d1e24;--line:#31323d;--accent:#ecff93;--text:#f8f7f2;--muted:#a7a8b4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#282c23 0,transparent 42rem),var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif;min-height:100vh}a{color:var(--accent);text-decoration:none}header{max-width:1120px;margin:auto;padding:23px 25px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.brand{font-size:20px;font-weight:750;letter-spacing:.07em}.brand span{color:var(--text)}main{max-width:1040px;margin:auto;padding:0 24px 64px}.hero{text-align:center;padding:clamp(44px,10vw,108px) 0 24px}.hero h1{font-size:clamp(33px,6vw,67px);line-height:1.2;margin:0 0 37px;letter-spacing:-.045em}.hero h1 span{color:var(--accent)}form{display:flex;margin:auto;max-width:690px;gap:8px;padding:7px;background:var(--panel);border:1px solid #515443;border-radius:16px;box-shadow:0 16px 60px #0005}input,select,button{font:inherit}input{background:none;color:var(--text);border:0;min-width:0;flex:1;padding:12px}button{cursor:pointer;border:0;border-radius:10px;background:var(--accent);color:#23281b;padding:10px 20px;font-weight:720}button:hover{filter:brightness(1.13)}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.options{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:15px}.example,select{background:#25262e;border:1px solid var(--line);border-radius:30px;color:#e1e1e7;padding:5px 12px;font-size:.85rem}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#status{color:var(--muted);text-align:center;min-height:1.5em}#matches:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}.candidate{background:var(--panel);color:var(--text);border:1px solid var(--line);text-align:left}.candidate small{display:block;color:var(--muted)}.candidate[aria-pressed=true]{border-color:var(--accent)}.result-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;border-top:1px solid var(--line)}h2{font-size:clamp(24px,5vw,45px);margin:0}.score{flex-shrink:0;text-align:right}.score strong{font-size:clamp(26px,5vw,42px);color:var(--accent);line-height:1.1}.score small{display:block;color:var(--muted)}#meta,#count,.warning{color:var(--muted);margin:0}.warning{margin-bottom:12px}.warning:empty{display:none}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}article{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:23px;min-width:0}h3{margin:0 0 13px}.sub{margin-top:22px}.cloud{display:flex;align-content:center;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;min-height:230px;padding:10px;text-align:center}.cloud span{font-size:var(--size);font-weight:720;color:var(--ink);overflow-wrap:anywhere;max-width:100%}.sent-row{display:grid;grid-template-columns:3em 1fr 3em;gap:6px;align-items:center;margin-top:8px}.sent-row progress{width:100%;accent-color:var(--accent)}.pill{display:inline-block;border:1px solid #525939;border-radius:20px;padding:3px 10px;margin:2px 5px 2px 0;color:var(--accent)}.topics{margin-top:14px}.topic{border-top:1px solid var(--line);padding:12px 0}.topic p{margin:6px 0 0;color:var(--muted)}@media(max-width:650px){.grid{grid-template-columns:1fr}.hero{padding-top:55px}form button{padding:8px 12px}main{padding-inline:15px}}
+[hidden]{display:none!important}#import{margin:18px 0;display:grid;padding:16px;gap:10px;max-width:620px}#import textarea{width:100%;resize:vertical;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:inherit;padding:10px}#import button{justify-self:start}
+
+#local-help{color:var(--muted);text-align:center}
+
+#browser-source{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0 20px}#browser-source p{flex-basis:100%;margin:0;color:var(--muted)}#browser-source a{margin-right:4px}
+</style>
+</head>
+<body>
+<header><a href="./index.html" class="brand">◈ <span>影像回声</span></a><a id="api-docs" href="/docs">API</a></header>
+<main>
+<section class="hero">
+<h1>电影和剧集的<span>观众口碑</span></h1>
+<form id="search">
+<label class="sr" for="query">影视片名或豆瓣链接</label>
+<input id="query" required maxlength="160" placeholder="输入中文名、英文名或豆瓣链接">
+<button type="submit">搜索 <span aria-hidden="true">↗</span></button>
+</form>
+</section>
+<p id="status" role="status"></p>
+<p id="local-help" hidden>分析需要本地服务。请保持 start.command 和 Chrome 扩展运行，或打开 <a href="http://127.0.0.1:8767/">本地网页</a>。</p>
+<section id="matches" aria-label="匹配结果" hidden></section>
+<section id="result" aria-label="口碑分析" hidden>
+<div class="result-head"><div><p id="meta"></p><h2 id="title"></h2></div><div class="score"><strong id="score"></strong><small id="source"></small></div></div>
+<p id="warning" class="warning"></p>
+<div class="grid" id="plots">
+<article><h3>短评词云</h3><div id="cloud" class="cloud"></div></article>
+<article><h3>情感分布</h3><p id="count"></p><div id="sentiment"></div><h3 class="sub">高频内容词</h3><div id="keywords"></div></article>
+</div>
+<article class="topics" id="topic-panel"><h3>评论主题</h3><div id="topics"></div></article>
+</section>
+</main>
+<script>const el = id => document.getElementById(id);
+const status = el('status');
+let active;
+const fileMode = location.protocol === 'file:';
+const extensionMode = location.protocol === 'chrome-extension:';
+const apiBase = fileMode || extensionMode ? 'http://127.0.0.1:8767' : '';
+if (fileMode || extensionMode) {
+  el('api-docs').href = apiBase + '/docs';
+  document.querySelector('.brand').href = location.pathname;
+  el('local-help').hidden = false;
+}
+
+
+function node(tag, text, cls) {
+  const element = document.createElement(tag);
+  if (text !== undefined) element.textContent = text;
+  if (cls) element.className = cls;
+  return element;
+}
+
+async function api(path, signal) {
+  const response = await fetch(apiBase + path, {signal});
+  if (!response.ok) throw new Error('服务暂不可用，请重试。');
+  return response.json();
+}
+
+function show(result) {
+  const {title, rating, count, distribution, cloud, keywords, topics} = result;
+  el('title').textContent = title.title;
+  el('meta').textContent = [title.year, title.kind, result.imported ? '手动导入短评' : title.demo ? '离线样例 · 合成短评' : result.review_source || '豆瓣短评样本'].filter(Boolean).join(' · ');
+  el('score').textContent = rating === null ? '暂无' : `${rating.toFixed(1)} / 10`;
+  el('source').textContent = result.rating_source;
+  el('warning').textContent = result.warnings.join(' ') || (count ? '' : '没有取得可分析的短评。');
+  el('plots').hidden = el('topic-panel').hidden = !count;
+  el('count').textContent = `SnowNLP · ${count} 条短评`;
+  const colors = ['#ecff93', '#81dbc2', '#b5a8f7', '#efb897', '#d4e7cf'];
+  const box=el('cloud');
+  box.replaceChildren();
+  if (!cloud.length) box.textContent='暂无关键词。';
+  else {
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('width','100%');
+    svg.setAttribute('role','img');
+    svg.setAttribute('aria-label',cloud.map(t=>t.word+' '+t.count+'次').join('，'));
+    const ctx=document.createElement('canvas').getContext('2d'), placed=[];
+    const sorted=[...cloud].sort((a,b)=>b.count-a.count);
+    const low=sorted.at(-1).count, high=sorted[0].count;
+    sorted.forEach(({word,count},i)=>{
+      const vertical=i%5===3;
+      const size=19+65*Math.pow((count-low)/Math.max(1,high-low),.65);
+      ctx.font='700 '+size+'px system-ui';
+      const length=ctx.measureText(word).width;
+      const w=(vertical?size:length)+7,h=(vertical?length:size)+7;
+      for(let k=0;k<30000;k++){
+        const angle=k*.21+i*2.4,r=2.6*Math.sqrt(k);
+        const x=1.52*r*Math.cos(angle),y=r*Math.sin(angle);
+        if(placed.some(b=>Math.abs(x-b.x)*2<w+b.w && Math.abs(y-b.y)*2<h+b.h)) continue;
+        placed.push({x,y,w,h});
+        const t=document.createElementNS(svg.namespaceURI,'text');
+        t.setAttribute('transform','translate('+x+' '+y+')');
+        t.setAttribute('text-anchor','middle');
+        t.setAttribute('dominant-baseline','central');
+        if(vertical)t.setAttribute('writing-mode','vertical-rl');
+        t.style.font=ctx.font;t.setAttribute('fill',colors[i%colors.length]);
+        const tip=document.createElementNS(svg.namespaceURI,'title');
+        tip.textContent=word+' · '+count+' 次';
+        t.textContent=word;t.append(tip);svg.append(t);break;
+      }
+    });
+    const X=Math.max(...placed.map(b=>Math.abs(b.x)+b.w/2))+6;
+    const Y=Math.max(...placed.map(b=>Math.abs(b.y)+b.h/2))+6;
+    svg.setAttribute('viewBox',[-X,-Y,2*X,2*Y].join(' '));
+    svg.style.maxHeight='410px';box.append(svg);
+  }
+  el('sentiment').replaceChildren(...Object.entries({positive:'正面',neutral:'中性',negative:'负面'}).map(([key, label]) => {
+    const row = node('div', undefined, 'sent-row');
+    const bar = node('progress');
+    bar.max = count || 1;
+    bar.value = distribution[key];
+    bar.setAttribute('aria-label', label);
+    row.append(node('span', label), bar, node('span', count ? Math.round(100 * distribution[key] / count) + '%' : '—'));
+    return row;
+  }));
+  el('keywords').replaceChildren(...keywords.map(word => node('span', word, 'pill')));
+  if (!keywords.length) el('keywords').textContent = '暂无重复出现的内容词。';
+  el('topics').replaceChildren(...topics.map(topic => {
+    const block = node('div', undefined, 'topic');
+    block.append(node('strong', topic.terms.join(' · ')), node('small', `  ${topic.count} 条`), node('p', topic.example));
+    return block;
+  }));
+  if (!topics.length) el('topics').textContent = '短评样本不足，暂无可展示的聚类主题。';
+  el('result').hidden = false;
+}
+
+async function choose(item, button) {
+  active?.abort();
+  const task = active = new AbortController();
+  for (const candidate of el('matches').children) candidate.setAttribute('aria-pressed', candidate === button);
+  status.textContent = '正在实时采集并分析，目标 100 条短评…';
+  el('result').hidden = true;
+  try {
+    let result;
+    if (extensionMode) {
+      const reply = await chrome.runtime.sendMessage({type:'review-lens-analysis',id:item.id});
+      if (!reply?.data) throw new Error(reply?.error || '实时采集失败，请重试。');
+      result = reply.data;
+    } else {
+      result = await api('/api/analysis/' + encodeURIComponent(item.id), task.signal);
+    }
+    if (task !== active) return;
+    show(result);
+    status.textContent = '';
+  } catch (error) {
+    if (task === active) status.textContent = error instanceof TypeError ? '连接不上本地分析服务，请先运行 start.command。' : error.message;
+  }
+}
+
+async function search() {
+  const query = el('query').value.trim();
+  if (!query) return;
+  if (fileMode) {
+    location.assign(apiBase + '/?' + new URLSearchParams({q:query,mode:'live'}));
+    return;
+  }
+  active?.abort();
+  const task = active = new AbortController();
+  const matches = el('matches');
+  matches.hidden = el('result').hidden = true;
+  matches.replaceChildren();
+  status.textContent = '正在匹配作品…';
+  try {
+    const data = await api('/api/titles?' + new URLSearchParams({q:query, mode:'live'}), task.signal);
+    if (task !== active) return;
+    el('local-help').hidden = true;
+    data.matches = data.matches.filter(item => !item.demo);
+    if (data.notice?.includes('样例')) data.notice = '豆瓣实时搜索暂不可用。';
+    status.textContent = [data.notice, data.notice ? '' : data.matches.length ? '请选择作品。' : '没有匹配项，试试完整片名。'].filter(Boolean).join(' ');
+    for (const item of data.matches) {
+      const button = node('button', item.title, 'candidate');
+      button.setAttribute('aria-pressed', 'false');
+      button.append(node('small', [...item.aliases, item.year, item.demo ? '样例' : '豆瓣'].filter(Boolean).join(' · ')));
+      button.addEventListener('click', () => choose(item, button));
+      matches.append(button);
+    }
+    matches.hidden = !data.matches.length;
+    if (data.matches.length === 1 && !data.matches[0].candidateOnly) choose(data.matches[0], matches.firstElementChild);
+  } catch (error) {
+    if (task === active) status.textContent = error instanceof TypeError ? '连接不上本地分析服务，请先运行 start.command。' : error.message;
+  }
+}
+el('search').addEventListener('submit',event => {event.preventDefault();search();});
+const query = new URLSearchParams(location.search).get('q');
+if (query) {
+  el('query').value = query.slice(0,160);
+  search();
+}
+</script></body></html>
